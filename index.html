@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dynamic Website Builder</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            display: grid;
+            grid-template-columns: 300px 1fr 300px;
+            grid-template-rows: auto 1fr auto;
+            height: 95vh;
+        }
+        
+        header {
+            grid-column: 1 / 4;
+            background: #2c3e50;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(to right, #fdbb2d, #b21f1f);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .template-browser {
+            grid-column: 1 / 4;
+            background: #34495e;
+            padding: 15px;
+            overflow-x: auto;
+            display: flex;
+            gap: 20px;
+        }
+        
+        .template-slide {
+            flex: 0 0 auto;
+            width: 200px;
+            background: #4aa0d8;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: white;
+        }
+        
+        .template-slide:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .template-slide.active {
+            background: #2c80b9;
+            box-shadow: 0 0 0 3px #fdbb2d;
+        }
+        
+        .template-slide i {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            display: block;
+        }
+        
+        .options-panel {
+            background: #ecf0f1;
+            padding: 20px;
+            overflow-y: auto;
+            border-right: 1px solid #ddd;
+        }
+        
+        .options-panel h2 {
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #4aa0d8;
+            color: #2c3e50;
+        }
+        
+        .option-group {
+            margin-bottom: 25px;
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .option-group h3 {
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            color: #2c3e50;
+            display: flex;
+            align-items: center;
+        }
+        
+        .option-group h3 i {
+            margin-right: 10px;
+            color: #4aa0d8;
+        }
+        
+        .option-item {
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .option-item input[type="checkbox"],
+        .option-item input[type="radio"] {
+            margin-right: 10px;
+            width: 18px;
+            height: 18px;
+        }
+        
+        .option-item label {
+            cursor: pointer;
+            flex: 1;
+        }
+        
+        .preview-panel {
+            padding: 20px;
+            background: #f8f9fa;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .preview-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .preview-header h2 {
+            color: #2c3e50;
+        }
+        
+        .preview-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .preview-actions button {
+            background: #2c3e50;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+            display: flex;
+            align-items: center;
+        }
+        
+        .preview-actions button i {
+            margin-right: 5px;
+        }
+        
+        .preview-actions button:hover {
+            background: #1a252f;
+        }
+        
+        .website-preview {
+            flex: 1;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s;
+            min-height: 500px;
+        }
+        
+        .website-header {
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s;
+        }
+        
+        .website-body {
+            flex: 1;
+            padding: 30px;
+            display: grid;
+            gap: 25px;
+            transition: all 0.3s;
+        }
+        
+        .body-section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s;
+        }
+        
+        .body-section h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #4aa0d8;
+        }
+        
+        .website-footer {
+            padding: 20px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+        
+        .design-panel {
+            background: #ecf0f1;
+            padding: 20px;
+            overflow-y: auto;
+            border-left: 1px solid #ddd;
+        }
+        
+        .tab-container {
+            display: flex;
+            border-bottom: 2px solid #4aa0d8;
+            margin-bottom: 20px;
+        }
+        
+        .tab {
+            padding: 10px 15px;
+            cursor: pointer;
+            border-radius: 5px 5px 0 0;
+            font-weight: 500;
+        }
+        
+        .tab.active {
+            background: #4aa0d8;
+            color: white;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .custom-option {
+            margin-bottom: 20px;
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .custom-option label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #2c3e50;
+        }
+        
+        .custom-option input, .custom-option select, .custom-option textarea {
+            width: 100%;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+            background: #f8f9fa;
+        }
+        
+        .color-options {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        
+        .color-option {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .color-option.active {
+            box-shadow: 0 0 0 3px white, 0 0 0 5px #2c3e50;
+            transform: scale(1.1);
+        }
+        
+        .layout-options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+        
+        .layout-option {
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .layout-option.active {
+            border-color: #4aa0d8;
+            background: #e8f4fc;
+        }
+        
+        .layout-option i {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+            display: block;
+            color: #4aa0d8;
+        }
+        
+        footer {
+            grid-column: 1 / 4;
+            text-align: center;
+            padding: 20px;
+            color: white;
+            background: #2c3e50;
+        }
+        
+        /* Template-specific styles */
+        .ecommerce .website-header {
+            background: #3498db;
+            color: white;
+        }
+        
+        .ecommerce .website-footer {
+            background: #2c3e50;
+            color: white;
+        }
+        
+        .business .website-header {
+            background: #2c3e50;
+            color: white;
+        }
+        
+        .business .website-footer {
+            background: #34495e;
+            color: white;
+        }
+        
+        .blog .website-header {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .blog .website-footer {
+            background: #c0392b;
+            color: white;
+        }
+        
+        .portfolio .website-header {
+            background: #9b59b6;
+            color: white;
+        }
+        
+        .portfolio .website-footer {
+            background: #8e44ad;
+            color: white;
+        }
+        
+        .corporate .website-header {
+            background: #7f8c8d;
+            color: white;
+        }
+        
+        .corporate .website-footer {
+            background: #636e72;
+            color: white;
+        }
+        
+        .grid-1 {
+            grid-template-columns: 1fr;
+        }
+        
+        .grid-2 {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        
+        .grid-3 {
+            grid-template-columns: repeat(3, 1fr);
+        }
+        
+        .grid-4 {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        
+        .grid-4 .body-section:first-child {
+            grid-column: 1 / span 2;
+        }
+        
+        .search-bar {
+            display: flex;
+            background: white;
+            padding: 8px 15px;
+            border-radius: 30px;
+            align-items: center;
+        }
+        
+        .search-bar input {
+            flex: 1;
+            border: none;
+            outline: none;
+            padding: 5px;
+            background: transparent;
+        }
+        
+        .search-bar button {
+            background: #4aa0d8;
+            border: none;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+        
+        @media (max-width: 1200px) {
+            .container {
+                grid-template-columns: 250px 1fr;
+            }
+            
+            .design-panel {
+                grid-column: 1 / 3;
+                border-left: none;
+                border-top: 1px solid #ddd;
+            }
+        }
+        
+        @media (max-width: 900px) {
+            .container {
+                grid-template-columns: 1fr;
+                height: auto;
+            }
+            
+            .options-panel, .preview-panel, .design-panel {
+                grid-column: 1;
+            }
+            
+            .website-body {
+                grid-template-columns: 1fr;
+            }
+            
+            .grid-2, .grid-3, .grid-4 {
+                grid-template-columns: 1fr;
+            }
+            
+            .grid-4 .body-section:first-child {
+                grid-column: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div>
+                <h1>Dynamic Website Builder</h1>
+                <p class="subtitle">Create your own website in minutes with our easy-to-use builder</p>
+            </div>
+            <div class="search-bar">
+                <input type="text" placeholder="Search templates..." id="template-search">
+                <button><i class="fas fa-search"></i></button>
+            </div>
+        </header>
+        
+        <div class="template-browser">
+            <div class="template-slide active" data-template="ecommerce">
+                <i class="fas fa-shopping-cart"></i>
+                <div>E-commerce</div>
+            </div>
+            <div class="template-slide" data-template="business">
+                <i class="fas fa-briefcase"></i>
+                <div>Business</div>
+            </div>
+            <div class="template-slide" data-template="blog">
+                <i class="fas fa-blog"></i>
+                <div>Blog</div>
+            </div>
+            <div class="template-slide" data-template="portfolio">
+                <i class="fas fa-file-alt"></i>
+                <div>Portfolio</div>
+            </div>
+            <div class="template-slide" data-template="corporate">
+                <i class="fas fa-building"></i>
+                <div>Corporate</div>
+            </div>
+        </div>
+        
+        <div class="options-panel">
+            <h2><i class="fas fa-cog"></i> Content Options</h2>
+            
+            <div class="option-group">
+                <h3><i class="fas fa-header"></i> Header Options</h3>
+                <div class="option-item">
+                    <input type="checkbox" id="navbar" checked>
+                    <label for="navbar">Navigation Bar</label>
+                </div>
+                <div class="option-item">
+                    <input type="checkbox" id="searchbar" checked>
+                    <label for="searchbar">Search Bar</label>
+                </div>
+                <div class="option-item">
+                    <input type="checkbox" id="logo">
+                    <label for="logo">Logo Area</label>
+                </div>
+                <div class="option-item">
+                    <input type="checkbox" id="cta-button">
+                    <label for="cta-button">Call-to-Action Button</label>
+                </div>
+            </div>
+            
+            <div class="option-group">
+                <h3><i class="fas fa-columns"></i> Body Layout</h3>
+                <div class="option-item">
+                    <input type="radio" id="layout1" name="layout" value="grid-1" checked>
+                    <label for="layout1">Single Column</label>
+                </div>
+                <div class="option-item">
+                    <input type="radio" id="layout2" name="layout" value="grid-2">
+                    <label for="layout2">Two Columns</label>
+                </div>
+                <div class="option-item">
+                    <input type="radio" id="layout3" name="layout" value="grid-3">
+                    <label for="layout3">Three Columns</label>
+                </div>
+                <div class="option-item">
+                    <input type="radio" id="layout4" name="layout" value="grid-4">
+                    <label for="layout4">Featured + Grid</label>
+                </div>
+            </div>
+            
+            <div class="option-group">
+                <h3><i class="fas fa-file-alt"></i> Body Content</h3>
+                <div class="option-item">
+                    <input type="checkbox" id="slider" checked>
+                    <label for="slider">Image Slider</label>
+                </div>
+                <div class="option-item">
+                    <input type="checkbox" id="features" checked>
+                    <label for="features">Feature Section</label>
+                </div>
+                <div class="option-item">
+                    <input type="checkbox" id="testimonials">
+                    <label for="testimonials">Testimonials</label>
+                </div>
+                <div class="option-item">
+                    <input type="checkbox" id="gallery">
+                    <label for="gallery">Image Gallery</label>
+                </div>
+            </div>
+            
+            <div class="option-group">
+                <h3><i class="fas fa-shoe-prints"></i> Footer Options</h3>
+                <div class="option-item">
+                    <input type="checkbox" id="social-links" checked>
+                    <label for="social-links">Social Media Links</label>
+                </div>
+                <div class="option-item">
+                    <input type="checkbox" id="newsletter">
+                    <label for="newsletter">Newsletter Signup</label>
+                </div>
+                <div class="option-item">
+                    <input type="checkbox" id="contact-info" checked>
+                    <label for="contact-info">Contact Information</label>
+                </div>
+                <div class="option-item">
+                    <input type="checkbox" id="quick-links">
+                    <label for="quick-links">Quick Links</label>
+                </div>
+            </div>
+        </div>
+        
+        <div class="preview-panel">
+            <div class="preview-header">
+                <h2>Live Preview</h2>
+                <div class="preview-actions">
+                    <button><i class="fas fa-edit"></i> Edit Content</button>
+                    <button><i class="fas fa-sync-alt"></i> Reset</button>
+                    <button><i class="fas fa-download"></i> Export</button>
+                </div>
+            </div>
+            
+            <div class="website-preview ecommerce grid-2">
+                <div class="website-header">
+                    <div class="logo">My Awesome Store</div>
+                    <nav>
+                        <a href="#">Home</a>
+                        <a href="#">Products</a>
+                        <a href="#">About</a>
+                        <a href="#">Contact</a>
+                        <i class="fas fa-search"></i>
+                        <i class="fas fa-shopping-cart"></i>
+                    </nav>
+                </div>
+                
+                <div class="website-body">
+                    <div class="body-section">
+                        <h3>Welcome to our Store</h3>
+                        <p>Browse our collection of products and find what you need. We offer the best quality at the best prices.</p>
+                        <button>Shop Now</button>
+                    </div>
+                    
+                    <div class="body-section">
+                        <h3>Featured Products</h3>
+                        <p>Check out our latest and most popular items.</p>
+                        <div class="product-list">
+                            <div class="product">Product 1 - $19.99</div>
+                            <div class="product">Product 2 - $29.99</div>
+                            <div class="product">Product 3 - $39.99</div>
+                        </div>
+                    </div>
+                    
+                    <div class="body-section">
+                        <h3>Special Offers</h3>
+                        <p>Don't miss our limited-time discounts and promotions.</p>
+                        <button>View Offers</button>
+                    </div>
+                    
+                    <div class="body-section">
+                        <h3>Newsletter</h3>
+                        <p>Subscribe to get updates on new products and offers.</p>
+                        <input type="email" placeholder="Your email">
+                        <button>Subscribe</button>
+                    </div>
+                </div>
+                
+                <div class="website-footer">
+                    <p>&copy; 2023 My Awesome Store. All rights reserved.</p>
+                    <div class="footer-links">
+                        <a href="#">Privacy Policy</a> | 
+                        <a href="#">Terms of Service</a> | 
+                        <a href="#">Contact Us</a>
+                    </div>
+                    <div class="social-icons">
+                        <i class="fab fa-facebook"></i>
+                        <i class="fab fa-twitter"></i>
+                        <i class="fab fa-instagram"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="design-panel">
+            <div class="tab-container">
+                <div class="tab active" data-tab="header">Header</div>
+                <div class="tab" data-tab="body">Body</div>
+                <div class="tab" data-tab="footer">Footer</div>
+                <div class="tab" data-tab="style">Style</div>
+            </div>
+            
+            <div class="tab-content active" id="header-tab">
+                <h3>Header Design</h3>
+                
+                <div class="custom-option">
+                    <label for="header-layout">Header Layout</label>
+                    <select id="header-layout">
+                        <option>Standard</option>
+                        <option>Centered</option>
+                        <option>Minimal</option>
+                        <option>Full-width</option>
+                    </select>
+                </div>
+                
+                <div class="custom-option">
+                    <label for="header-bg">Header Background Color</label>
+                    <div class="color-options">
+                        <div class="color-option active" style="background-color: #3498db;" data-color="#3498db"></div>
+                        <div class="color-option" style="background-color: #2c3e50;" data-color="#2c3e50"></div>
+                        <div class="color-option" style="background-color: #e74c3c;" data-color="#e74c3c"></div>
+                        <div class="color-option" style="background-color: #9b59b6;" data-color="#9b59b6"></div>
+                        <div class="color-option" style="background-color: #1abc9c;" data-color="#1abc9c"></div>
+                    </div>
+                </div>
+                
+                <div class="custom-option">
+                    <label for="header-height">Header Height</label>
+                    <input type="range" id="header-height" min="60" max="150" value="80">
+                </div>
+            </div>
+            
+            <div class="tab-content" id="body-tab">
+                <h3>Body Design</h3>
+                
+                <div class="custom-option">
+                    <label for="content-width">Content Width</label>
+                    <select id="content-width">
+                        <option>Boxed</option>
+                        <option>Full-width</option>
+                        <option>Wide</option>
+                    </select>
+                </div>
+                
+                <div class="custom-option">
+                    <label for="body-bg">Body Background</label>
+                    <div class="color-options">
+                        <div class="color-option active" style="background-color: #ffffff;" data-color="#ffffff"></div>
+                        <div class="color-option" style="background-color: #f8f9fa;" data-color="#f8f9fa"></div>
+                        <div class="color-option" style="background-color: #ecf0f1;" data-color="#ecf0f1"></div>
+                        <div class="color-option" style="background-color: #f5f5f5;" data-color="#f5f5f5"></div>
+                    </div>
+                </div>
+                
+                <div class="custom-option">
+                    <label for="section-style">Section Style</label>
+                    <select id="section-style">
+                        <option>Card Style</option>
+                        <option>Minimal</option>
+                        <option>Bordered</option>
+                        <option>Shadowed</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="tab-content" id="footer-tab">
+                <h3>Footer Design</h3>
+                
+                <div class="custom-option">
+                    <label for="footer-layout">Footer Layout</label>
+                    <select id="footer-layout">
+                        <option>Simple</option>
+                        <option>4 Columns</option>
+                        <option>3 Columns</option>
+                        <option>With Newsletter</option>
+                    </select>
+                </div>
+                
+                <div class="custom-option">
+                    <label for="footer-bg">Footer Background Color</label>
+                    <div class="color-options">
+                        <div class="color-option active" style="background-color: #2c3e50;" data-color="#2c3e50"></div>
+                        <div class="color-option" style="background-color: #34495e;" data-color="#34495e"></div>
+                        <div class="color-option" style="background-color: #7f8c8d;" data-color="#7f8c8d"></div>
+                        <div class="color-option" style="background-color: #95a5a6;" data-color="#95a5a6"></div>
+                        <div class="color-option" style="background-color: #16a085;" data-color="#16a085"></div>
+                    </div>
+                </div>
+                
+                <div class="custom-option">
+                    <label for="footer-text">Footer Text Color</label>
+                    <div class="color-options">
+                        <div class="color-option active" style="background-color: #ffffff;" data-color="#ffffff"></div>
+                        <div class="color-option" style="background-color: #ecf0f1;" data-color="#ecf0f1"></div>
+                        <div class="color-option" style="background-color: #bdc3c7;" data-color="#bdc3c7"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="tab-content" id="style-tab">
+                <h3>Global Style</h3>
+                
+                <div class="custom-option">
+                    <label for="primary-color">Primary Color</label>
+                    <div class="color-options">
+                        <div class="color-option active" style="background-color: #3498db;" data-color="#3498db"></div>
+                        <div class="color-option" style="background-color: #2ecc71;" data-color="#2ecc71"></div>
+                        <div class="color-option" style="background-color: #e74c3c;" data-color="#e74c3c"></div>
+                        <div class="color-option" style="background-color: #f39c12;" data-color="#f39c12"></div>
+                        <div class="color-option" style="background-color: #9b59b6;" data-color="#9b59b6"></div>
+                    </div>
+                </div>
+                
+                <div class="custom-option">
+                    <label for="font-family">Font Family</label>
+                    <select id="font-family">
+                        <option selected>Segoe UI</option>
+                        <option>Open Sans</option>
+                        <option>Roboto</option>
+                        <option>Lato</option>
+                        <option>Montserrat</option>
+                    </select>
+                </div>
+                
+                <div class="custom-option">
+                    <label for="font-size">Base Font Size</label>
+                    <select id="font-size">
+                        <option>Small</option>
+                        <option selected>Medium</option>
+                        <option>Large</option>
+                    </select>
+                </div>
+                
+                <div class="custom-option">
+                    <label for="custom-css">Custom CSS</label>
+                    <textarea id="custom-css" rows="4" placeholder="Add your own CSS rules here"></textarea>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Dynamic Website Builder &copy; 2023 | Create your own website in minutes</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Elements
+            const preview = document.querySelector('.website-preview');
+            const templateSlides = document.querySelectorAll('.template-slide');
+            const colorOptions = document.querySelectorAll('.color-option');
+            const tabs = document.querySelectorAll('.tab');
+            const tabContents = document.querySelectorAll('.tab-content');
+            const searchInput = document.getElementById('template-search');
+            
+            // Current template
+            let currentTemplate = 'ecommerce';
+            
+            // Template selection
+            templateSlides.forEach(slide => {
+                slide.addEventListener('click', function() {
+                    templateSlides.forEach(s => s.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    currentTemplate = this.dataset.template;
+                    updatePreview();
+                });
+            });
+            
+            // Color selection
+            colorOptions.forEach(color => {
+                color.addEventListener('click', function() {
+                    const parent = this.closest('.custom-option');
+                    const options = parent.querySelectorAll('.color-option');
+                    options.forEach(o => o.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    updatePreview();
+                });
+            });
+            
+            // Tab selection
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    tabs.forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    const tabId = this.dataset.tab + '-tab';
+                    tabContents.forEach(tc => tc.classList.remove('active'));
+                    document.getElementById(tabId).classList.add('active');
+                });
+            });
+            
+            // Search functionality
+            searchInput.addEventListener('input', function() {
+                const searchTerm = this.value.toLowerCase();
+                
+                templateSlides.forEach(slide => {
+                    const templateName = slide.querySelector('div').textContent.toLowerCase();
+                    if (templateName.includes(searchTerm)) {
+                        slide.style.display = 'block';
+                    } else {
+                        slide.style.display = 'none';
+                    }
+                });
+            });
+            
+            // Update preview based on selections
+            function updatePreview() {
+                // Update template class
+                preview.className = 'website-preview ' + currentTemplate;
+                
+                // Update layout
+                const selectedLayout = document.querySelector('input[name="layout"]:checked').value;
+                preview.classList.add(selectedLayout);
+                
+                // Toggle elements based on checkboxes
+                const navbar = document.getElementById('navbar').checked;
+                const searchbar = document.getElementById('searchbar').checked;
+                const logo = document.getElementById('logo').checked;
+                
+                document.querySelector('nav').style.display = navbar ? 'flex' : 'none';
+                document.querySelector('.fa-search').style.display = searchbar ? 'inline-block' : 'none';
+                document.querySelector('.logo').style.display = logo ? 'block' : 'none';
+                
+                // Update colors
+                const primaryColor = document.querySelector('#style-tab .color-option.active').dataset.color;
+                document.querySelector('.website-header').style.backgroundColor = primaryColor;
+                
+                // Apply custom CSS
+                try {
+                    // Remove any previously added style element
+                    const existingStyle = document.getElementById('custom-style');
+                    if (existingStyle) {
+                        existingStyle.remove();
+                    }
+                    
+                    // Add new style element
+                    const customCss = document.getElementById('custom-css').value;
+                    if (customCss.trim() !== '') {
+                        const style = document.createElement('style');
+                        style.id = 'custom-style';
+                        style.textContent = customCss;
+                        document.head.appendChild(style);
+                    }
+                } catch (e) {
+                    console.error('Error applying custom CSS:', e);
+                }
+            }
+            
+            // Add event listeners to inputs
+            const checkboxes = document.querySelectorAll('input[type="checkbox"], input[type="radio"]');
+            checkboxes.forEach(checkbox => {
+                checkbox.addEventListener('change', updatePreview);
+            });
+            
+            const selects = document.querySelectorAll('select');
+            selects.forEach(select => {
+                select.addEventListener('change', updatePreview);
+            });
+            
+            // Initialize the preview
+            updatePreview();
+        });
+    </script>
+</body>
+</html>
